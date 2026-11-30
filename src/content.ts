@@ -96,7 +96,7 @@ export const projects: Project[] = [
     name: "AI Support Platform",
     oneLiner: "Kafka connects two services that classify and route support tickets.",
     description:
-      "Customers can submit tickets without waiting for the AI classification result.",
+      "In a local demo, the API accepted a ticket before classification finished, then saved the result when it came back through Kafka.",
     tags: ["Spring Boot", "Kafka", "OpenAI API", "PostgreSQL", "Redis", "Railway", "Docker"],
     metrics: [
       { label: "tests", value: "74" },
@@ -139,7 +139,8 @@ export const projects: Project[] = [
     tags: ["Python", "pytest", "Playwright", "Sentry", "Docker"],
     metrics: [],
     decisions: [
-      "Wrote Playwright tests against the running UI for the workflows most likely to break.",
+      "Built weekly reports that show which issues occurred and which production lots were affected.",
+      "Verified the reporting workflow from PostgreSQL queries through the dashboard UI with integration and browser tests.",
       "Added Sentry early so runtime failures include the request and browser context needed to debug them.",
       "Used Docker to keep the development and deployment environments consistent.",
     ],

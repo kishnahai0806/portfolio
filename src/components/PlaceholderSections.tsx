@@ -75,11 +75,13 @@ function ProjectDetailDisclosure({
   id,
   label,
   hideLabel = "Hide details",
+  animatePanel = true,
   children,
 }: {
   id: string;
   label: string;
   hideLabel?: string;
+  animatePanel?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -102,9 +104,9 @@ function ProjectDetailDisclosure({
           <motion.div
             id={id}
             className="project-disclosure-panel"
-            initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
+            initial={animatePanel ? { opacity: 0, y: reduceMotion ? 0 : 10 } : false}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: reduceMotion ? 0 : -6 }}
+            exit={animatePanel ? { opacity: 0, y: reduceMotion ? 0 : -6 } : undefined}
             transition={{ duration: reduceMotion ? 0.2 : 0.5, ease: premiumEase }}
           >
             {children}
@@ -319,7 +321,7 @@ const capturedAiLifecycle = [
   },
 ];
 
-function CapturedAiLifecycle() {
+function CapturedAiLifecycle({ monitoring }: { monitoring: string }) {
   const { reduceMotion } = useMotionPreferences();
 
   return (
@@ -353,7 +355,10 @@ function CapturedAiLifecycle() {
       </ol>
 
       <div className="ai-lifecycle-footnote">
-        <p>Demo identity and event UUIDs omitted. Classification values are unchanged.</p>
+        <div>
+          <p>Demo identity and event UUIDs omitted. Classification values are unchanged.</p>
+          <p>{monitoring}</p>
+        </div>
         <a
           href="/project-evidence/ai-support-grafana-dashboard.png"
           target="_blank"
@@ -381,56 +386,60 @@ function EventDrivenProject() {
           <h3>{aiSupport.name}</h3>
           <p className="project-one-liner">{aiSupport.oneLiner}</p>
           <p className="project-description">{aiSupport.description}</p>
+        </div>
+
+        <div className="event-project-runtime">
           <ProjectMetrics project={aiSupport} compact />
-        </div>
-
-        <div className={`kafka-disclosure ${flowOpen ? "kafka-disclosure-open" : ""}`}>
-          <div className="kafka-disclosure-summary">
-            <div>
-              <span>Architecture</span>
-              <p aria-label="Ticket service to Kafka to Classification, then back through Kafka to update the ticket">
-                Ticket service <i aria-hidden="true">→</i> Kafka <i aria-hidden="true">→</i> Classification
-                <i aria-hidden="true">→</i> Kafka <i aria-hidden="true">→</i> Ticket update
-              </p>
-            </div>
-            <button
-              type="button"
-              className="kafka-disclosure-button"
-              aria-expanded={flowOpen}
-              aria-controls="ai-support-kafka-flow"
-              onClick={() => setFlowOpen((current) => !current)}
-            >
-              <span>{flowOpen ? "Hide Kafka flow" : "Explore Kafka flow"}</span>
-              <i aria-hidden="true" />
-            </button>
-          </div>
-
-          <AnimatePresence initial={false}>
-            {flowOpen && (
-              <motion.div
-                id="ai-support-kafka-flow"
-                className="kafka-disclosure-panel"
-                initial={{ opacity: 0, y: reduceMotion ? 0 : 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: reduceMotion ? 0 : -8 }}
-                transition={{ duration: reduceMotion ? 0.2 : 0.5, ease: premiumEase }}
+          <div className={`kafka-disclosure ${flowOpen ? "kafka-disclosure-open" : ""}`}>
+            <div className="kafka-disclosure-summary">
+              <div>
+                <span>Architecture</span>
+                <p aria-label="Ticket service to Kafka to Classification, then back through Kafka to update the ticket">
+                  Ticket service <i aria-hidden="true">→</i> Kafka <i aria-hidden="true">→</i> Classification
+                  <i aria-hidden="true">→</i> Kafka <i aria-hidden="true">→</i> Ticket update
+                </p>
+              </div>
+              <button
+                type="button"
+                className="kafka-disclosure-button"
+                aria-expanded={flowOpen}
+                aria-controls="ai-support-kafka-flow"
+                onClick={() => setFlowOpen((current) => !current)}
               >
-                <KafkaLinework />
-                <ul className="project-decisions kafka-detail-decisions">
-                  <ProjectDecision>{failureIsolation}</ProjectDecision>
-                  <ProjectDecision>{testCoverage}</ProjectDecision>
-                </ul>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+                <span>{flowOpen ? "Hide Kafka flow" : "Explore Kafka flow"}</span>
+                <i aria-hidden="true" />
+              </button>
+            </div>
 
-        <CapturedAiLifecycle />
+            <AnimatePresence initial={false}>
+              {flowOpen && (
+                <motion.div
+                  id="ai-support-kafka-flow"
+                  className="kafka-disclosure-panel"
+                  initial={{ opacity: 0, y: reduceMotion ? 0 : 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: reduceMotion ? 0 : -8 }}
+                  transition={{ duration: reduceMotion ? 0.2 : 0.5, ease: premiumEase }}
+                >
+                  <KafkaLinework />
+                  <ul className="project-decisions kafka-detail-decisions">
+                    <ProjectDecision>{failureIsolation}</ProjectDecision>
+                    <ProjectDecision>{testCoverage}</ProjectDecision>
+                  </ul>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
 
         <div className="event-project-details">
-          <ul className="project-decisions">
-            <ProjectDecision>{monitoring}</ProjectDecision>
-          </ul>
+          <ProjectDetailDisclosure
+            id="ai-support-captured-ticket-run"
+            label="View captured ticket run"
+            hideLabel="Hide captured ticket run"
+          >
+            <CapturedAiLifecycle monitoring={monitoring} />
+          </ProjectDetailDisclosure>
           <div className="project-footer">
             <ProjectTags project={aiSupport} />
             <ProjectLinks project={aiSupport} />
@@ -501,6 +510,8 @@ function SchoolemSignal() {
 }
 
 function SteelWorksDashboardEvidence() {
+  const [imageReady, setImageReady] = useState(false);
+
   return (
     <figure className="supporting-visual steelworks-dashboard-evidence">
       <a
@@ -510,12 +521,13 @@ function SteelWorksDashboardEvidence() {
         aria-label="Open full-size SteelWorks dashboard screenshot"
       >
         <img
+          className={imageReady ? "steelworks-dashboard-image-ready" : undefined}
           src="/project-evidence/steelworks-dashboard.png"
           alt="Week 2026-W03 issue summary. Line 1 recorded one material shortage and two tool wear issues. Line 4 recorded two sensor faults."
           width={1684}
           height={1558}
-          loading="lazy"
           decoding="async"
+          onLoad={() => setImageReady(true)}
         />
       </a>
       <figcaption>
@@ -528,7 +540,7 @@ function SteelWorksDashboardEvidence() {
 function SupportingProject({ project, variant }: { project: Project; variant: "schoolem" | "steelworks" }) {
   const descriptionSentences = project.description.match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.map((sentence) => sentence.trim()) ?? [project.description];
   const [descriptionSummary, ...descriptionDetails] = descriptionSentences;
-
+  const visibleDecisionCount = variant === "steelworks" ? 2 : 1;
   return (
     <article className={`supporting-project supporting-project-${variant}`}>
       <div className="supporting-project-copy">
@@ -537,7 +549,12 @@ function SupportingProject({ project, variant }: { project: Project; variant: "s
         {project.role && <p className="project-role">{project.role}</p>}
         <p className="project-description">{descriptionSummary}</p>
         {variant === "steelworks" && (
-          <ProjectDetailDisclosure id="steelworks-dashboard" label="View dashboard" hideLabel="Hide dashboard">
+          <ProjectDetailDisclosure
+            id="steelworks-dashboard"
+            label="View dashboard"
+            hideLabel="Hide dashboard"
+            animatePanel={false}
+          >
             <SteelWorksDashboardEvidence />
           </ProjectDetailDisclosure>
         )}
@@ -545,7 +562,7 @@ function SupportingProject({ project, variant }: { project: Project; variant: "s
       <div className="supporting-project-evidence">
         <ProjectMetrics project={project} compact />
         <ul className="project-decisions project-decisions-primary">
-          {project.decisions.slice(0, 1).map((decision) => <ProjectDecision key={decision}>{decision}</ProjectDecision>)}
+          {project.decisions.slice(0, visibleDecisionCount).map((decision) => <ProjectDecision key={decision}>{decision}</ProjectDecision>)}
         </ul>
       </div>
       {variant === "schoolem" && (
@@ -555,7 +572,7 @@ function SupportingProject({ project, variant }: { project: Project; variant: "s
         <ProjectDetailDisclosure id={`${project.id}-engineering-details`} label="View engineering notes">
           {descriptionDetails.length > 0 && <p className="project-detail-copy">{descriptionDetails.join(" ")}</p>}
           <ul className="project-decisions project-decisions-secondary">
-            {project.decisions.slice(1).map((decision) => <ProjectDecision key={decision}>{decision}</ProjectDecision>)}
+            {project.decisions.slice(visibleDecisionCount).map((decision) => <ProjectDecision key={decision}>{decision}</ProjectDecision>)}
           </ul>
           {project.tags.length > 4 && (
             <div className="project-detail-tags" aria-label={`Additional ${project.name} technologies`}>

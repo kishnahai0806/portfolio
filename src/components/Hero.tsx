@@ -56,7 +56,7 @@ export default function Hero() {
             <div className="system-halo system-halo-mid" aria-hidden="true" />
             <div className="system-halo system-halo-inner" aria-hidden="true" />
 
-            <svg className="system-routes" viewBox="0 0 900 540" aria-hidden="true">
+            <svg className="system-routes" viewBox="0 0 900 540" preserveAspectRatio="none" aria-hidden="true">
               <path d="M450 265 C335 265 260 205 144 140" />
               <path d="M450 265 C565 265 640 205 756 140" />
               <path d="M450 265 C330 285 250 365 117 410" />
