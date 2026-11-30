@@ -169,7 +169,7 @@ export const issueTrackerArchitecture = [
   {
     layer: "Infrastructure",
     primary: "Kubernetes",
-    secondary: "2 to 8 replicas",
+    secondary: "2–8 configured replicas",
   },
   {
     layer: "Application",

@@ -135,7 +135,7 @@ function ArchitectureLayers() {
     <div
       className="architecture-linework"
       role="img"
-      aria-label="Issue Tracker architecture with Kubernetes infrastructure, a Java and Spring Boot application layer, and PostgreSQL, Redis, and MinIO data services."
+      aria-label="Issue Tracker architecture with Kubernetes configured for 2 to 8 replicas, a Java and Spring Boot application layer, and PostgreSQL, Redis, and MinIO data services."
     >
       <div className="architecture-linework-heading" aria-hidden="true">
         <span>System architecture</span>
@@ -202,6 +202,14 @@ function FeaturedProject() {
         <ProjectMetrics project={issueTracker} />
         <ProjectDetailDisclosure id="issue-tracker-engineering-details" label="Explore implementation details">
           <p className="project-detail-copy">{issueTracker.description}</p>
+          <p className="project-detail-copy">
+            <ExternalLink
+              href="https://github.com/kishnahai0806/Issue-Tracker#hpa-scaling--live-demo"
+              className="project-link"
+            >
+              Watch the local scaling test (8× speed)
+            </ExternalLink>
+          </p>
           <ul className="project-decisions project-decisions-secondary">
             {implementationDecisions.map((decision) => <ProjectDecision key={decision}>{decision}</ProjectDecision>)}
           </ul>
