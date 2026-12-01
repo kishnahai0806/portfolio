@@ -63,7 +63,9 @@ export default function StartupLoader({ children }: { children: ReactNode }) {
     }
 
     const startedAt = performance.now();
-    const duration = 2_550;
+    // Aim to unlock the homepage 4.5s after navigation. Reserve the last
+    // 920ms for the welcome and 1,120ms for the portal to open.
+    const duration = Math.max(1, 2_460 - startedAt);
 
     const tick = (now: number) => {
       if (finishedRef.current) return;
