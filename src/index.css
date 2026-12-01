@@ -1629,11 +1629,18 @@ html[data-theme="light"] .cinematic-hero {
 }
 .metric-recording-link:hover { color: var(--color-ink); }
 @media (max-width: 399px) {
-  .featured-project .project-metrics > div { padding-inline: .5rem; }
-  .featured-project .project-metrics strong { font-size: 1.625rem; }
+  .project-metrics > div { padding-inline: .5rem; }
+  .project-metrics.project-metrics-compact strong, .featured-project .project-metrics strong { font-size: 1.625rem; }
+  .featured-project .project-metrics { grid-template-columns: repeat(2,minmax(0,1fr)) minmax(7.25rem,1fr); }
 }
 .project-metrics strong { font-size: 1.875rem; line-height: 2.25rem; }
-.project-metrics span { font-size: .625rem; letter-spacing: .05em; }
+.project-metrics span, .project-selector-evidence > span {
+  color: var(--color-mut);
+  font-size: .75rem;
+  line-height: 1rem;
+  white-space: normal;
+}
+.project-metrics strong small { display: inline-block; font-size: .75rem; line-height: 1rem; font-weight: 500; }
 .project-metrics strong,
 .education-metrics strong,
 .architecture-layer-index {

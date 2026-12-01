@@ -1,7 +1,7 @@
 import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
 import { PiArrowLeft, PiArrowRight } from "react-icons/pi";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnchorHTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { about, aiSupportFlow, education, experience, issueTrackerArchitecture, projects, site, skills } from "../content";
 import type { Project } from "../content";
@@ -54,7 +54,7 @@ function ProjectMetrics({ project, compact = false }: { project: Project; compac
     <div className={`project-metrics ${compact ? "project-metrics-compact" : ""}`}>
       {project.metrics.slice(0, 3).map((metric) => (
         <div key={metric.label}>
-          <strong>{metric.value}</strong>
+          <strong>{metric.value}{metric.qualifier && <> <small>{metric.qualifier}</small></>}</strong>
           <span>{metric.label.replaceAll("_", " ")}</span>
           {metric.recording && (
             <ExternalLink
@@ -636,11 +636,13 @@ function ProjectGallery() {
   const galleryIndexRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const selectedIndexRef = useRef(selectedIndex);
+  const pendingProjectLink = useRef<number | null>(null);
   const { reduceMotion, allowScrollMotion } = useMotionPreferences();
   const selectedProject = projects[selectedIndex];
   const panelMotion = !reduceMotion && allowScrollMotion;
 
   const updateProjectSelection = (index: number, moveFocus = false) => {
+    pendingProjectLink.current = null;
     if (selectedIndexRef.current !== index) {
       selectedIndexRef.current = index;
       setSelectedIndex(index);
@@ -662,14 +664,32 @@ function ProjectGallery() {
     });
   };
 
+  // The incoming panel can mount after the previous panel's exit animation.
+  const landOnLinkedPanel = useCallback((panel: HTMLDivElement | null) => {
+    const index = pendingProjectLink.current;
+    if (index === null || panel?.id !== `project-panel-${projects[index].id}`) return;
+    void document.fonts.ready.then(() => {
+      if (pendingProjectLink.current !== index || projectIndexFromHash() !== index || !panel.isConnected) return;
+      const heading = panel.querySelector("h3");
+      if (!heading) return;
+      pendingProjectLink.current = null;
+      // Layout offsets exclude the temporary transforms used by the entrance animations.
+      let top = 0;
+      for (let el: HTMLElement | null = heading; el; el = el.offsetParent as HTMLElement | null) top += el.offsetTop;
+      const headerBottom = document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 72;
+      window.scrollTo({ top: top - headerBottom - 28, behavior: "instant" });
+    });
+  }, []);
+
   useEffect(() => {
     const syncProjectFromHash = () => {
       const index = projectIndexFromHash();
+      pendingProjectLink.current = index < 0 ? null : index;
       if (index < 0) return;
       selectedIndexRef.current = index;
       setSelectedIndex(index);
       window.requestAnimationFrame(() => {
-        document.querySelector("#projects")?.scrollIntoView({ block: "start" });
+        landOnLinkedPanel(document.querySelector(`#project-panel-${projects[index].id}`));
         const tab = tabRefs.current[index];
         const list = tab?.closest<HTMLElement>(".project-gallery-index");
         const item = tab?.closest<HTMLElement>(".project-selector-shell");
@@ -685,7 +705,7 @@ function ProjectGallery() {
     window.addEventListener("hashchange", syncProjectFromHash);
     syncProjectFromHash();
     return () => window.removeEventListener("hashchange", syncProjectFromHash);
-  }, []);
+  }, [landOnLinkedPanel]);
 
   const selectProject = (index: number, moveFocus = false) => {
     updateProjectSelection(index, moveFocus);
@@ -829,6 +849,7 @@ function ProjectGallery() {
             <motion.div
               key={selectedProject.id}
               id={`project-panel-${selectedProject.id}`}
+              ref={landOnLinkedPanel}
               role="tabpanel"
               aria-labelledby={`project-tab-${selectedProject.id}`}
               className="project-stage-panel"

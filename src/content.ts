@@ -58,6 +58,7 @@ export type Project = {
   metrics: {
     label: string;
     value: string;
+    qualifier?: string;
     recording?: { href: string; description: string };
   }[];
   decisions: string[];
@@ -85,7 +86,7 @@ export const projects: Project[] = [
     ],
     metrics: [
       { label: "tests", value: "129" },
-      { label: "coverage", value: "80%+" },
+      { label: "service-layer coverage", value: "80%", qualifier: "minimum" },
       {
         label: "load_test_replicas",
         value: "2 to 5",
@@ -111,13 +112,13 @@ export const projects: Project[] = [
     tags: ["Spring Boot", "Kafka", "OpenAI API", "PostgreSQL", "Redis", "Railway", "Docker"],
     metrics: [
       { label: "tests", value: "74" },
-      { label: "coverage", value: "80%" },
+      { label: "service-layer coverage", value: "80%", qualifier: "minimum" },
       { label: "services", value: "2" },
     ],
     decisions: [
       "A failed model call stays out of the ticket submission path. The classification service returns its result through Kafka.",
       "Added Micrometer metrics for ticket throughput, processing time, and model confidence, then graphed them in Grafana.",
-      "CI runs 74 automated tests and fails if coverage drops below 80%.",
+      "CI runs 74 automated tests and enforces at least 80% line coverage in the support API’s service layer.",
     ],
     links: [
       { label: "Source code", href: "https://github.com/kishnahai0806/AI-Support-Platform" },
