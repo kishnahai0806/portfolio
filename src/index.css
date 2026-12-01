@@ -1616,6 +1616,22 @@ html[data-theme="light"] .cinematic-hero {
   border-radius: 0;
 }
 .project-metrics > div { padding: 1rem; }
+.featured-project .project-metrics { grid-template-columns: repeat(2,minmax(0,1fr)) minmax(max-content,1fr); }
+.metric-recording-link {
+  align-self: flex-start;
+  align-content: center;
+  min-height: 1.5rem;
+  color: var(--color-art);
+  font-size: .8125rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.metric-recording-link:hover { color: var(--color-ink); }
+@media (max-width: 399px) {
+  .featured-project .project-metrics > div { padding-inline: .5rem; }
+  .featured-project .project-metrics strong { font-size: 1.625rem; }
+}
 .project-metrics strong { font-size: 1.875rem; line-height: 2.25rem; }
 .project-metrics span { font-size: .625rem; letter-spacing: .05em; }
 .project-metrics strong,

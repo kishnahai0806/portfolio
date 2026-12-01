@@ -56,6 +56,16 @@ function ProjectMetrics({ project, compact = false }: { project: Project; compac
         <div key={metric.label}>
           <strong>{metric.value}</strong>
           <span>{metric.label.replaceAll("_", " ")}</span>
+          {metric.recording && (
+            <ExternalLink
+              href={metric.recording.href}
+              aria-label={metric.recording.description}
+              title={metric.recording.description}
+              className="metric-recording-link"
+            >
+              Watch local test
+            </ExternalLink>
+          )}
         </div>
       ))}
     </div>
@@ -202,14 +212,6 @@ function FeaturedProject() {
         <ProjectMetrics project={issueTracker} />
         <ProjectDetailDisclosure id="issue-tracker-engineering-details" label="Explore implementation details">
           <p className="project-detail-copy">{issueTracker.description}</p>
-          <p className="project-detail-copy">
-            <ExternalLink
-              href="https://github.com/kishnahai0806/Issue-Tracker#hpa-scaling--live-demo"
-              className="project-link"
-            >
-              Watch the local scaling test (8× speed)
-            </ExternalLink>
-          </p>
           <ul className="project-decisions project-decisions-secondary">
             {implementationDecisions.map((decision) => <ProjectDecision key={decision}>{decision}</ProjectDecision>)}
           </ul>

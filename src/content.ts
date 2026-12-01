@@ -55,7 +55,11 @@ export type Project = {
   description: string;
   role?: string;
   tags: string[];
-  metrics: { label: string; value: string }[];
+  metrics: {
+    label: string;
+    value: string;
+    recording?: { href: string; description: string };
+  }[];
   decisions: string[];
   links: { label: string; href: string }[];
 };
@@ -82,7 +86,14 @@ export const projects: Project[] = [
     metrics: [
       { label: "tests", value: "129" },
       { label: "coverage", value: "80%+" },
-      { label: "load_test_replicas", value: "2 to 5" },
+      {
+        label: "load_test_replicas",
+        value: "2 to 5",
+        recording: {
+          href: "https://github.com/kishnahai0806/Issue-Tracker#hpa-scaling--live-demo",
+          description: "Watch local test of replica scaling (8× speed)",
+        },
+      },
     ],
     decisions: [
       "Kept each organization's data separate across database queries, live updates, and cached data, with integration tests to catch leaks.",
