@@ -545,6 +545,27 @@ function SteelWorksDashboardEvidence() {
   );
 }
 
+function SchoolemMessageDemo() {
+  return (
+    <figure className="schoolem-message-demo">
+      <video
+        controls
+        playsInline
+        preload="none"
+        poster="/project-evidence/schoolem-message-demo-poster.webp"
+        width={720}
+        height={1000}
+        aria-label="Schoolem live message delivery demo"
+      >
+        <source src="/project-evidence/schoolem-message-demo.mp4" type="video/mp4" />
+      </video>
+      <figcaption>
+        In this local demo, Avery sends a message and it appears in Jordan’s open chat through Supabase Realtime.
+      </figcaption>
+    </figure>
+  );
+}
+
 function SupportingProject({ project, variant }: { project: Project; variant: "schoolem" | "steelworks" }) {
   const descriptionSentences = project.description.match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.map((sentence) => sentence.trim()) ?? [project.description];
   const [descriptionSummary, ...descriptionDetails] = descriptionSentences;
@@ -574,7 +595,17 @@ function SupportingProject({ project, variant }: { project: Project; variant: "s
         </ul>
       </div>
       {variant === "schoolem" && (
-        <div className="supporting-project-artifact"><SchoolemSignal /></div>
+        <div className="supporting-project-artifact">
+          <SchoolemSignal />
+          <ProjectDetailDisclosure
+            id="schoolem-message-demo"
+            label="Watch message delivery"
+            hideLabel="Hide message demo"
+            animatePanel={false}
+          >
+            <SchoolemMessageDemo />
+          </ProjectDetailDisclosure>
+        </div>
       )}
       <div className="supporting-project-meta">
         <ProjectDetailDisclosure id={`${project.id}-engineering-details`} label="View engineering notes">
