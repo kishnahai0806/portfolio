@@ -272,19 +272,7 @@ a { text-decoration: none; }
   box-shadow: var(--shadow-high);
   animation: mobile-menu-enter .5s cubic-bezier(.22,1,.36,1) both;
 }
-.mobile-navigation-heading {
-  display: flex;
-  min-height: 2.75rem;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 0 .5rem .75rem;
-  color: var(--color-dim);
-  font-family: var(--font-mono);
-  font-size: .75rem;
-  font-variant-numeric: tabular-nums;
-}
-.mobile-navigation-heading > span:first-child { color: var(--color-ink); font-family: var(--font-sans); font-size: .875rem; font-weight: 600; }
-.mobile-navigation-grid { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--color-line); }
+.mobile-navigation-grid { display: grid; grid-template-columns: 1fr; }
 .mobile-navigation-link {
   display: flex;
   min-width: 0;
@@ -632,6 +620,7 @@ body { transition: background-color .3s cubic-bezier(.22,1,.36,1), color .3s cub
 .experience-list h3 { color: var(--color-ink); font-size: 1rem; font-weight: 500; line-height: 1.5rem; }
 .experience-list article > div > p { margin-top: .25rem; color: var(--color-mut); font-size: .875rem; line-height: 1.5rem; }
 .experience-list .experience-detail { max-width: 42rem; margin-top: 1rem; color: var(--color-dim); }
+html[data-theme="dark"] .experience-detail { color: color-mix(in srgb,var(--color-dim) 60%,var(--color-mut)); }
 .experience-meta { color: var(--color-dim); font-family: var(--font-mono); font-size: .75rem; line-height: 1rem; }
 .education-card { align-self: start; border: 1px solid var(--color-line); border-radius: 1.5rem; padding: 2rem; background: var(--color-panel); }
 .education-kicker { color: var(--color-amber); font-family: var(--font-mono); font-size: .75rem; }
@@ -1973,6 +1962,7 @@ html[data-theme="light"] .cinematic-hero {
 }
 
 @media (max-width: 1023px) {
+  .section-title, #skills-heading { scroll-margin-block-start: 1.25rem; }
   .project-gallery-index { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
   .featured-project-copy { padding: 3rem 0; }
   .featured-project-visual { margin-top: 0; }

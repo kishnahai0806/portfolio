@@ -23,7 +23,7 @@ export default function Hero() {
       <div className="cinematic-hero-inner mx-auto flex min-h-[100svh] w-full max-w-[90rem] flex-col px-5 pb-8 pt-28 sm:px-8 lg:px-12">
         <Stagger trigger="mount" stagger={0.05} delay={0.12} className="hero-intro relative z-10">
           <StaggerItem preset="hero" distance={24}>
-            <h1 id="hero-heading" className="cinematic-title">{site.name}</h1>
+            <h1 id="hero-heading" tabIndex={-1} className="cinematic-title">{site.name}</h1>
           </StaggerItem>
 
           <StaggerItem preset="body" distance={12}>

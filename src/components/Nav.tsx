@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { MouseEvent } from "react";
 import { nav, site } from "../content";
 
 type Theme = "dark" | "light";
@@ -98,6 +99,21 @@ export default function Nav() {
     return () => desktopNavigation.removeEventListener("change", closeAtDesktop);
   }, []);
 
+  function navigateFromMenu(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const href = event.currentTarget.hash;
+    const section = document.getElementById(href.slice(1));
+    const heading = document.getElementById(section?.getAttribute("aria-labelledby") ?? "");
+    if (!section || !heading) return;
+
+    event.preventDefault();
+    if (window.location.hash !== href) window.history.pushState(null, "", href);
+    setActiveHref(href);
+    setOpen(false);
+    heading.focus({ preventScroll: true });
+    (href === "#home" ? section : heading).scrollIntoView({ block: "start" });
+  }
+
   return (
     <header className={`site-header fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6 ${overHero ? "site-header-on-hero" : ""}`}>
       <nav className="nav-shell mx-auto flex h-14 max-w-[88rem] items-center justify-between rounded-full border border-line/90 bg-bg/80 px-3 shadow-2xl shadow-black/20 backdrop-blur-xl sm:px-5" aria-label="Primary navigation">
@@ -162,9 +178,6 @@ export default function Nav() {
           className="mobile-navigation"
           aria-label="Mobile navigation"
         >
-          <div className="mobile-navigation-heading">
-            <span>Menu</span>
-          </div>
           <div className="mobile-navigation-grid">
             {nav.map((item) => {
               const active = activeHref === item.href;
@@ -172,7 +185,7 @@ export default function Nav() {
                 <a
                   key={item.href}
                   href={item.href}
-                  onClick={() => { setActiveHref(item.href); setOpen(false); }}
+                  onClick={navigateFromMenu}
                   className={`mobile-navigation-link ${active ? "mobile-navigation-link-active" : ""}`}
                   aria-current={active ? "page" : undefined}
                 >

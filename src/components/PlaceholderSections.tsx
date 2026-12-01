@@ -878,7 +878,7 @@ export default function PortfolioSections() {
             <div className="core-stack-heading">
               <div>
                 <span>Core backend stack</span>
-                <h3 id="skills-heading">Java systems from API to deployment.</h3>
+                <h3 id="skills-heading" tabIndex={-1}>Java systems from API to deployment.</h3>
               </div>
               <p>Languages, frameworks, infrastructure, data, testing, and observability.</p>
             </div>
