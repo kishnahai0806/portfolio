@@ -8,6 +8,13 @@ type Crystal = {
   delay: number;
 };
 
+type IceShard = {
+  path: Path2D;
+  x: number;
+  y: number;
+  angle: number;
+};
+
 type WinterWeatherProps = {
   entrance: boolean;
   snowfall: number;
@@ -19,7 +26,7 @@ const entranceDuration = 1750;
 const frameInterval = 1000 / 30;
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
-function makeCrystals(width: number, height: number, compact: boolean): Crystal[] {
+function makeCrystals(width: number, height: number, compact: boolean, core?: DOMRect): Crystal[] {
   const length = Math.min(width * .27, height * .24, 195);
   const edges = [
     { x: 0, y: 0, angle: .67 },
@@ -36,8 +43,7 @@ function makeCrystals(width: number, height: number, compact: boolean): Crystal[
       delay: index * .065,
     })),
   );
-  const core = document.querySelector(".system-core")?.getBoundingClientRect();
-  if (!core || core.bottom < 0 || core.top > height) return crystals;
+  if (!core) return crystals;
 
   const radius = core.width / 2;
   for (let index = 0; index < 9; index++) {
@@ -51,6 +57,55 @@ function makeCrystals(width: number, height: number, compact: boolean): Crystal[
     });
   }
   return crystals;
+}
+
+function makeIceShards(radius: number, count: number): IceShard[] {
+  const points = Array.from({ length: count }, (_, index) => {
+    const angle = (index + .28 * Math.sin(index * 2.4)) * Math.PI * 2 / count;
+    const outerRadius = radius * (1.28 + .12 * Math.cos(index * 2.4));
+    return {
+      outer: [Math.cos(angle) * outerRadius, Math.sin(angle) * outerRadius] as const,
+      inner: [
+        Math.cos(angle + .1) * radius * (.97 + .025 * Math.sin(index * 2.1)),
+        Math.sin(angle + .1) * radius * (.97 + .025 * Math.sin(index * 2.1)),
+      ] as const,
+    };
+  });
+
+  return points.map((start, index) => {
+    const end = points[(index + 1) % count];
+    const angle = (index + .5) * Math.PI * 2 / count;
+    const x = Math.cos(angle) * radius * 1.12;
+    const y = Math.sin(angle) * radius * 1.12;
+    const path = new Path2D();
+    path.moveTo(start.inner[0] - x, start.inner[1] - y);
+    path.lineTo(start.outer[0] - x, start.outer[1] - y);
+    path.lineTo(end.outer[0] - x, end.outer[1] - y);
+    path.lineTo(end.inner[0] - x, end.inner[1] - y);
+    path.closePath();
+    return { path, x, y, angle };
+  });
+}
+
+function drawIceBreak(context: CanvasRenderingContext2D, shards: IceShard[], elapsed: number) {
+  const fracture = clamp((elapsed - 710) / 280);
+  if (!fracture) return;
+
+  shards.forEach(({ path, x, y, angle }, index) => {
+    const progress = clamp((elapsed - 990 - index % 3 * 28) / (entranceDuration - 990));
+    const release = 1 - (1 - progress) ** 2;
+    const distance = release * (46 + index % 4 * 8);
+    context.save();
+    context.translate(x + Math.cos(angle) * distance, y + Math.sin(angle) * distance + progress ** 2 * 44);
+    context.rotate(release * (index % 2 ? .72 : -.53));
+    context.globalAlpha = fracture * (1 - progress) ** 1.35;
+    context.fillStyle = index % 2 ? "#a8d9ff38" : "#daf4ff48";
+    context.strokeStyle = "#d4eeffd1";
+    context.lineWidth = 1.05;
+    context.fill(path);
+    context.stroke(path);
+    context.restore();
+  });
 }
 
 function drawFrost(context: CanvasRenderingContext2D, crystals: Crystal[], elapsed: number, compact: boolean) {
@@ -128,6 +183,7 @@ export default function WinterWeather({ entrance, snowfall, compact, onEntranceE
     let previous = 0;
     let elapsed = 0;
     let crystals: Crystal[] = [];
+    let ice: { x: number; y: number; shards: IceShard[] } | undefined;
     const flakes = Array.from({ length: 44 }, () => ({
       x: Math.random(),
       y: Math.random(),
@@ -144,8 +200,17 @@ export default function WinterWeather({ entrance, snowfall, compact, onEntranceE
       const { snowfall, compact } = weatherRef.current;
       context.clearRect(0, 0, width, height);
       if (entrance) {
-        if (elapsed >= entranceDuration) onEntranceEnd();
-        else drawFrost(context, crystals, elapsed, compact);
+        if (elapsed >= entranceDuration) {
+          onEntranceEnd();
+          return;
+        }
+        drawFrost(context, crystals, elapsed, compact);
+        if (ice) {
+          context.save();
+          context.translate(ice.x, ice.y - window.scrollY);
+          drawIceBreak(context, ice.shards, elapsed);
+          context.restore();
+        }
         return;
       }
 
@@ -171,7 +236,17 @@ export default function WinterWeather({ entrance, snowfall, compact, onEntranceE
       canvas.width = Math.round(width * pixelRatio);
       canvas.height = Math.round(height * pixelRatio);
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      if (entrance) crystals = makeCrystals(width, height, weatherRef.current.compact);
+      if (entrance) {
+        const { compact } = weatherRef.current;
+        const bounds = document.querySelector(".system-core")?.getBoundingClientRect();
+        const core = bounds && bounds.bottom > 0 && bounds.top < height ? bounds : undefined;
+        crystals = makeCrystals(width, height, compact, core);
+        ice = core && {
+          x: core.left + core.width / 2,
+          y: core.top + core.height / 2 + window.scrollY,
+          shards: makeIceShards(core.width / 2, compact ? 10 : 16),
+        };
+      }
     }
 
     function syncVisibility() {
