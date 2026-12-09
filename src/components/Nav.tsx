@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { nav, site } from "../content";
+import WinterMode from "./WinterMode";
 
 type Theme = "dark" | "light";
 
@@ -134,6 +135,7 @@ export default function Nav() {
         </div>
 
         <div className="flex items-center gap-2">
+          <WinterMode />
           <button
             type="button"
             onClick={() => setTheme(nextTheme)}

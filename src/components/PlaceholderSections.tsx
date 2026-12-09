@@ -816,6 +816,10 @@ function ProjectGallery() {
                   onClick={() => selectProject(index)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
                 >
+                  <span className="project-card-frost" aria-hidden="true">
+                    <span className="project-card-frost-corner"><i /><i /><i /><i /></span>
+                    <span className="project-card-frost-corner"><i /><i /><i /><i /></span>
+                  </span>
                   {selected && (
                     <motion.span
                       className="project-selector-selection"

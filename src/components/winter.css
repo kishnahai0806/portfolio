@@ -1,0 +1,160 @@
+html[data-winter],
+html[data-winter] .site-header-on-hero {
+  --color-amber: #a0d8ff;
+  --color-art: #a0d8ff;
+}
+
+html[data-winter][data-theme="light"] {
+  --color-amber: #245479;
+  --color-art: #245479;
+}
+
+html[data-winter] .cinematic-hero,
+html[data-winter][data-theme="light"] .cinematic-hero {
+  --color-bg: #0a1420;
+  --color-cinematic-primary: #78bad9;
+  --color-cinematic-highlight: #7f8fce;
+  --color-cinematic-warm: #7ba7db;
+}
+
+html[data-winter] .system-core {
+  border-color: #c5e8ffb3;
+  box-shadow: inset 0 0 2.5rem #b4d9ff44, 0 0 3rem #70b9e839;
+}
+
+html[data-winter] .system-halo { border-color: #b7ddf64a; }
+
+html[data-winter] .winter-toggle {
+  border-color: var(--color-art);
+  color: var(--color-art);
+  background: color-mix(in srgb, var(--color-art) 12%, var(--color-panel));
+}
+
+.winter-settings {
+  position: fixed;
+  top: 5rem;
+  right: max(1rem, calc((100vw - 88rem) / 2 + 1rem));
+  width: min(15rem, calc(100vw - 2rem));
+  padding: .75rem;
+  border: 1px solid var(--color-line);
+  border-radius: .75rem;
+  background: var(--color-panel);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-high);
+  font-size: .875rem;
+}
+
+.winter-snowfall {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: .25rem .75rem;
+}
+
+.winter-snowfall output { color: var(--color-mut); font-variant-numeric: tabular-nums; }
+.winter-snowfall input {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 2.75rem;
+  accent-color: var(--color-art);
+}
+
+.winter-off {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: .5rem;
+  padding: .375rem .5rem;
+  border: 1px solid var(--color-line);
+  border-radius: .5rem;
+}
+
+.winter-off:hover { border-color: var(--color-art); }
+.winter-toggle, .winter-off { cursor: pointer; }
+
+.winter-weather {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.project-card-frost { display: none; }
+
+html[data-winter] .project-card-frost {
+  --frost-line: color-mix(in srgb, var(--color-art) 85%, transparent);
+  position: absolute;
+  inset: 1px;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.project-card-frost-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(8rem, 44%);
+  height: 3rem;
+  background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--frost-line) 20%, transparent), transparent 68%);
+  mask-image: linear-gradient(to bottom, black 42%, transparent);
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 320ms cubic-bezier(.22,1,.36,1);
+}
+
+.project-card-frost-corner:last-child {
+  inset: auto auto 0 0;
+  height: 1.75rem;
+  opacity: .78;
+  mask-image: linear-gradient(to bottom, black 30%, transparent 86%);
+  transform: rotate(180deg);
+}
+
+.project-card-frost-corner i {
+  position: absolute;
+  top: -.48rem;
+  right: -.2rem;
+  width: 100%;
+  height: 1.3rem;
+  background:
+    linear-gradient(var(--frost-line), var(--frost-line)) center / 100% 1px no-repeat,
+    repeating-linear-gradient(137deg, transparent 0 4px, var(--frost-line) 4px 5px) top / 100% 50% no-repeat,
+    repeating-linear-gradient(43deg, transparent 0 4px, var(--frost-line) 4px 5px) bottom / 100% 50% no-repeat;
+  clip-path: polygon(0 50%, 64% 0, 100% 50%, 64% 100%);
+  mask-image: linear-gradient(to right, transparent, black 36%);
+  transform: rotate(-8deg);
+  transform-origin: right center;
+}
+
+.project-card-frost-corner i:nth-child(2) {
+  width: 78%;
+  transform: rotate(-22deg);
+}
+
+.project-card-frost-corner i:nth-child(3) {
+  width: 62%;
+  opacity: .72;
+  transform: rotate(-41deg);
+}
+
+.project-card-frost-corner i:nth-child(4) {
+  width: 48%;
+  transform: rotate(-67deg);
+}
+
+html[data-winter] .project-selector:focus-visible .project-card-frost { opacity: 1; }
+.project-selector:focus-visible .project-card-frost-corner { clip-path: inset(0); }
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-winter] .project-selector:hover .project-card-frost { opacity: 1; }
+  .project-selector:hover .project-card-frost-corner { clip-path: inset(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-weather { display: none; }
+  html[data-winter] .project-card-frost, .project-card-frost-corner { transition: none; }
+}
